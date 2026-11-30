@@ -30,7 +30,11 @@ function state(doc,r){
     throw Error('Mongo state missing or mismatched; no automatic recreation');
 }
 function heartbeat(h,r){
-  const p=packet(h.packet,seconds(h.received_at),r.binding_sha256);
+  // Freshness is an admission check against registry.observer_now. Persistence
+  // can complete later; reapplying that window to received_at poisons valid state.
+  // Validate stored structure at sent_at; observe() evaluates current staleness.
+  const received=seconds(h.received_at),p=packet(h.packet,h.packet?.sent_at,r.binding_sha256);
+  if(!Number.isFinite(received)||p.sent_at>received+5)throw Error('Invalid stored heartbeat receipt time');
   if(hash(p)!==h.packet_sha256)throw Error('Stored Mongo heartbeat mismatch');
   return p;
 }
