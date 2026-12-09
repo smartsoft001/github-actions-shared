@@ -74,7 +74,7 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(calls, [('fixture-secret', {'id': 'GAL-9999', 'after': None})])
 
     def test_enrolled_keys_are_blocked_even_in_wrong_repository_without_api(self):
-        for key in ('GAL-1858', 'GAL-1881', 'GAL-1862'):
+        for key in ('GAL-1858', 'GAL-1881', 'GAL-1862', 'GAL-1949', 'GAL-1950'):
             with self.assertRaisesRegex(guard.Denied, 'coordinator-owned'):
                 self.run_guard(lambda *_: self.fail('network call'), key=key, repo='other/repository')
 
@@ -86,6 +86,12 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(guard.Denied, 'coordinator-owned'):
             self.run_guard(lambda *_: page(identity='94a12e23-8b83-4836-ac78-86c2f639e4cf'),
                            repo='other/repository')
+
+    def test_applepay_pilot_uuids_cannot_escape_with_another_key_or_repository(self):
+        for identity in ('634bcb73-0789-4396-938c-73d32319bc4a', '41be96c3-93b0-43bc-9fa8-f526b9b46c41'):
+            with self.assertRaisesRegex(guard.Denied, 'coordinator-owned'):
+                self.run_guard(lambda *_, identity=identity: page(identity=identity),
+                               repo='other/repository')
 
     def test_skip_label_on_later_page_blocks(self):
         calls = []

@@ -164,3 +164,21 @@ Próba jest uruchamiana również w Shared offline CI.
 GAL-1862 ma już In Progress/AI Plan i zapisany plan. Historycznej rezerwacji
 nie usuwać ani nie traktować jako zgody na ponowny start. Wpis własności
 pozostaje do uzgodnienia przed scaleniem rejestru i wyborem nowego pilota.
+
+## Aktualizacja pilota B Apple Pay — 9.12.2026
+
+Rejestr zawiera dodatkowo GAL-1949 (`634bcb73-0789-4396-938c-73d32319bc4a`)
+i GAL-1950 (`41be96c3-93b0-43bc-9fa8-f526b9b46c41`) dla
+`smartsoft001/galena-tele`, powód `applepay-pilot-b`. Akcja admission w
+`ai-plan.yml`, `ai-impl.yml` i sondzie jest przypięta do commita
+`1648e0fb51601e845b582134df41fe504ab6c508`, zawierającego nowy rejestr
+(digest `dd4fd0d11eef4d8053eb5eadfcb7699748420b9d85bb8bb267b7961301572dcd`).
+
+Oba producenty n8n są od 20.11 nieaktywne. Ich obecne grafy (odczyt MCP
+9.12) mają digest równy poprzednim `candidate_sha256` z 17.11, czyli zawierają
+strażnika z trzema wpisami. Nowe `candidate_sha256` policzono, nakładając nowe
+operacje na te grafy; operacje nadpisują te same pola, więc wynik jest taki
+sam jak od wersji bazowej (ta wypadła z historii n8n). `rollout-readiness.json`
+pozostaje zapisem obserwacji z 17.11 i nie jest odświeżany. Rollout producentów
+wymaga aktywnych wejść, więc przy wyłączonych wejściach się nie uruchomi.
+Nie uruchomiono modelu, workflowów ani zmian w n8n i repozytoriach konsumentów.
